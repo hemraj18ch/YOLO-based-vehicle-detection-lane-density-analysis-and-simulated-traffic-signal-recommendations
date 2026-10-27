@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Traffic Control dashboard interface">
+  <title>Smart Traffic Control</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Smart Traffic Control home">
+      <span class="brand-mark" aria-hidden="true">↕</span>
+      <span>Smart Traffic Control</span>
+    </a>
+    <div class="system-status"><span class="status-dot"></span>System Online</div>
+  </header>
+
+  <main class="dashboard-shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">TRAFFIC MANAGEMENT DASHBOARD</p>
+        <h1>Monitor your intersection at a glance.</h1>
+        <p class="hero-copy">Upload a traffic image to send it to the local analysis API and review the returned approach results.</p>
+      </div>
+      <div class="live-chip">● Live dashboard</div>
+    </section>
+
+    <section class="upload-panel panel" aria-labelledby="upload-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">IMAGE INPUT</p>
+          <h2 id="upload-title">Traffic image upload</h2>
+        </div>
+        <p class="muted">Supported images are analyzed by the connected local backend.</p>
+      </div>
+      <div class="upload-content">
+        <label class="upload-area" for="traffic-image">
+          <span class="upload-icon" aria-hidden="true">⇧</span>
+          <strong>Choose a traffic image</strong>
+          <span>JPG, PNG, or WEBP</span>
+          <input id="traffic-image" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <div class="image-preview" id="image-preview">
+          <img id="preview-image" alt="Selected traffic image preview">
+          <div id="preview-placeholder">
+            <span aria-hidden="true">▧</span>
+            <p>Your selected image will appear here.</p>
+          </div>
+        </div>
+      </div>
+      <div class="upload-actions">
+        <p id="file-name" class="muted">No image selected</p>
+        <button id="analyze-button" type="button" disabled>
+          <span id="analyze-button-text">Analyze Traffic</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <p id="action-message" class="action-message" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="lanes-title">
+      <div class="section-heading compact-heading">
+        <div><p class="eyebrow">INTERSECTION OVERVIEW</p><h2 id="lanes-title">Lane status</h2></div>
+        <div class="result-summary">
+          <span class="updated-time">Awaiting analysis</span>
+          <span id="unassigned-count" class="unassigned-count">Unassigned: —</span>
+        </div>
+      </div>
+      <div class="lane-grid">
+        <article class="lane-card"><div class="lane-card-top"><h3>Lane 1 - Left</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card"><div class="lane-card-top"><h3>Lane 2 - Bottom Left</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card"><div class="lane-card-top"><h3>Lane 3 - Bottom Right</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card"><div class="lane-card-top"><h3>Lane 4 - Right/Top</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <article class="priority-panel panel">
+        <p class="eyebrow">SIGNAL RECOMMENDATION</p>
+        <h2>Current Priority Lane</h2>
+        <div class="priority-content"><div class="priority-number">--</div><div><h3>No recommendation available</h3><p>Analyze an image to receive a simulated recommendation.</p><span class="priority-note"></span></div></div>
+      </article>
+      <article class="signal-panel panel" aria-label="Traffic signal visualization">
+        <div><p class="eyebrow">SIMULATED SIGNAL DISPLAY</p><h2>Traffic signal</h2><p class="muted">Simulation only — not connected to real traffic hardware.</p></div>
+        <div class="traffic-light"><span class="light red-light active"></span><span class="light yellow-light"></span><span class="light green-light"></span></div>
+      </article>
+    </section>
+
+    <section class="statistics-panel panel" aria-labelledby="statistics-title">
+      <div><p class="eyebrow">COMING IN A FUTURE PHASE</p><h2 id="statistics-title">Traffic statistics</h2><p class="muted">Historical density, vehicle-count trends, and signal performance charts will be displayed here once data collection is available.</p></div>
+      <div class="chart-placeholder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+  </main>
+  <footer>Smart Traffic Control Management System · Frontend prototype</footer>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Python environments and bytecode
+backend/venv/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary uploads, logs, and test/build caches
+backend/uploads/
+backend/tmp/
+*.tmp
+*.temp
+*.log
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
