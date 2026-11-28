@@ -1,4 +1,3 @@
-
 import os
 import tempfile
 from pathlib import Path
@@ -73,6 +72,11 @@ def build_analysis_response(result):
         lane_densities[priority_lane]["green_time"]
         if priority_lane else None
     )
+    tie_status = {
+        "is_tie": bool(result.get("is_tie", False)),
+        "tied_lanes": list(result.get("tied_lanes", [])),
+        "reason": result.get("tie_rule"),
+    }
 
     return {
         "success": True,
@@ -81,6 +85,7 @@ def build_analysis_response(result):
         "lanes": lane_densities,
         "priority_lane": priority_lane,
         "green_time": green_time,
+        "tie_status": tie_status,
         "message": "Traffic analysis completed successfully.",
     }
 

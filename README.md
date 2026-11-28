@@ -1,63 +1,52 @@
 # Smart Traffic Control Management System
 
-A college project that analyzes one uploaded traffic image, detects supported
-vehicle types, groups them into configured road approaches, and displays a
-simulated traffic-signal recommendation in a browser dashboard.
+A prototype that analyzes one uploaded traffic image, detects supported
+vehicle types, assigns them to four independent intersection approaches
+(`North`, `South`, `East`, `West`), and displays a simulated traffic-signal
+recommendation in a browser dashboard.
 
-This is a prototype for learning and demonstration. It does **not** control
-real traffic lights, and no detection-accuracy or performance claim is made.
+This is a simulation for learning and demonstration. It does **not** control
+real traffic lights, and no real-world accuracy or performance claim is made.
 
 ## What the project does
 
 - Accepts a JPG, JPEG, PNG, or WEBP image up to 10 MB.
-- Uses YOLO to detect cars, motorcycles, buses, and trucks at a confidence
-  threshold of 0.50.
-- Assigns a vehicle to an approach by checking the bottom-centre of its
-  bounding box against manually configured lane polygons.
-- Counts vehicles per approach and reports vehicles outside all polygons as
-  `Unassigned`.
-- Calculates density using a prototype capacity of 10 vehicles per approach.
+- Uses YOLO (`yolo11n.pt`) to detect cars, motorcycles, buses, and trucks at a
+  confidence threshold of `0.50`.
+- Assigns each vehicle to at most one approach (`North`, `South`, `East`, or
+  `West`) by checking the bottom-centre of its bounding box against normalized
+  approach polygons scaled to the uploaded image dimensions.
+- Excludes the central intersection from all approach polygons and reports
+  vehicles outside all approaches as `Unassigned`.
+- Calculates simulated density per approach using a configurable prototype
+  capacity assumption (`LANE_CAPACITY = 10` vehicles per approach, capped at
+  `100%`). This is a relative capacity indicator, not a real-world measured
+  traffic density.
 - Selects the highest-density approach and recommends a simulated green-light
-  duration between 15 and 60 seconds.
-- Shows the returned data in a responsive HTML, CSS, and JavaScript dashboard.
+  duration between `15` and `60` seconds.
+- Detects equal-density ties and resolves them using a deterministic, documented
+  tie-breaking rule (higher vehicle count first if capped at `100%`, then fixed
+  compass order: `North -> South -> East -> West`).
+- Displays all counts, densities, tie status, and the simulated signal
+  recommendation in a responsive HTML, CSS, and JavaScript dashboard.
 
-## Architecture
+## Four-way approach configuration and calibration
 
-```text
-Browser dashboard
-  HTML + CSS + JavaScript
-          |
-          | POST /api/analyze (image file)
-          v
-FastAPI backend
-          |
-          v
-YOLO vehicle detection -> lane polygons -> density -> priority recommendation
-          |
-          v
-JSON response shown by the dashboard
-```
+Polygons are stored in normalized `[0.0, 1.0]` coordinates in
+`backend/lane_config.py` (`NORMALIZED_LANE_REGIONS`) and scaled dynamically to
+each image's `(width, height)` via `get_lane_regions(width, height)`:
 
-## Technology roles, in simple terms
+- **North**: vehicles approaching from the top of the intersection.
+- **South**: vehicles approaching from the bottom.
+- **East**: vehicles approaching from the right.
+- **West**: vehicles approaching from the left.
 
-- **HTML** creates the dashboard structure: upload controls, lane cards, and
-  result sections.
-- **CSS** gives the dashboard its responsive visual layout for desktop and
-  mobile screens.
-- **JavaScript** previews the selected image, sends it to the API, and places
-  the returned values into the dashboard.
-- **Python** contains the analysis logic.
-- **FastAPI** provides the local web API that receives image uploads and
-  returns JSON.
-- **OpenCV** validates image bytes, draws visualizations, and checks whether a
-  point lies inside a lane polygon.
-- **YOLO (Ultralytics)** finds vehicle bounding boxes in an image.
-- **Lane polygons** are manually drawn shapes that describe the four incoming
-  approaches in the supplied test image.
-- **Density calculation** converts each approach count to a percentage of the
-  prototype capacity.
-- **Priority selection** chooses the assigned lane with the highest density;
-  it returns no recommendation when no approach has assigned vehicles.
+The default normalized polygons are calibrated to the included sample image
+`backend/test_images/traffic.png` (`1536 x 1024`). If you use an image from a
+different camera angle or intersection layout (such as a `1648 x 928` camera
+image not stored in this repository), place a sample image from that camera in
+`backend/test_images/` and update `NORMALIZED_LANE_REGIONS` in
+`backend/lane_config.py`.
 
 ## Folder structure
 
@@ -65,38 +54,21 @@ JSON response shown by the dashboard
 traffic-control-system/
 ├── index.html                 # Dashboard page
 ├── style.css                  # Dashboard styles
-├── script.js                  # Upload and API integration
+├── script.js                  # Upload, tie status, and API integration
 ├── README.md
 └── backend/
     ├── main.py                # FastAPI endpoints and upload validation
     ├── vehicle_detection.py   # Reusable YOLO model and detections
-    ├── lane_config.py         # Shared lane names, polygons, and colours
-    ├── lane_assignment.py     # Polygon-based lane assignment
-    ├── traffic_density.py     # Density calculation
-    ├── traffic_priority.py    # Priority and green-duration calculation
+    ├── lane_config.py         # Normalized North/South/East/West polygons
+    ├── lane_regions.py        # Script to render polygon overlay image
+    ├── lane_assignment.py     # Scaled polygon assignment & visual debug output
+    ├── traffic_density.py     # Prototype capacity-based density calculation
+    ├── traffic_priority.py    # Priority, deterministic tie-breaking, green time
     ├── requirements.txt
     ├── yolo11n.pt             # Local YOLO model used by this project
-    ├── test_images/           # Supplied image and generated visualizations
-    └── tests/                 # Lightweight automated tests
+    ├── test_images/           # Sample image and generated visualizations
+    └── tests/                 # Automated unit and API tests
 ```
-
-## Installation on Windows
-
-Open PowerShell in the project root:
-
-```powershell
-py -m venv backend\venv
-.\backend\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r backend\requirements.txt
-```
-
-The project expects `backend\yolo11n.pt` to be present. The supplied project
-already contains this model file. Do not remove it unless you also update the
-model configuration.
-
-If PowerShell blocks activation, use the environment executable directly in
-the commands below instead of changing your system execution policy.
 
 ## Start the application
 
@@ -133,27 +105,39 @@ curl.exe -X POST "http://127.0.0.1:8000/api/analyze" `
   -F "file=@backend/test_images/traffic.png"
 ```
 
-The response includes these dashboard fields:
+The response preserves all dashboard fields and adds `tie_status`:
 
 ```json
 {
   "success": true,
   "total_vehicles": 17,
-  "lane_counts": {"...": 0, "Unassigned": 0},
-  "lanes": {"Lane 1 - Left": {"vehicles": 0, "density": 0.0}},
-  "priority_lane": "Lane 1 - Left",
-  "green_time": 15,
+  "lane_counts": {
+    "North": 3,
+    "South": 3,
+    "East": 4,
+    "West": 1,
+    "Unassigned": 6
+  },
+  "lanes": {
+    "North": {"vehicles": 3, "density": 30.0, "priority": 30.0, "green_time": 28},
+    "South": {"vehicles": 3, "density": 30.0, "priority": 30.0, "green_time": 28},
+    "East": {"vehicles": 4, "density": 40.0, "priority": 40.0, "green_time": 33},
+    "West": {"vehicles": 1, "density": 10.0, "priority": 10.0, "green_time": 20}
+  },
+  "priority_lane": "East",
+  "green_time": 33,
+  "tie_status": {
+    "is_tie": false,
+    "tied_lanes": ["East"],
+    "reason": null
+  },
   "message": "Traffic analysis completed successfully."
 }
 ```
 
-The numbers above only demonstrate the response shape. Actual values depend
-on the uploaded image. When there is no eligible approach, `priority_lane` and
-`green_time` are `null`.
-
 ## Testing
 
-Run the lightweight automated tests from the `backend` folder:
+Run the automated backend tests from the `backend` folder:
 
 ```powershell
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -165,30 +149,23 @@ Check the browser JavaScript syntax from the project root:
 node --check script.js
 ```
 
-The automated tests mock detection where necessary, so they do not download or
-run YOLO. They cover density limits, green-time limits, priority selection,
-invalid image bytes, oversized uploads, the API response fields, and the
-no-priority response.
+Generate the four-way approach visual debugging images from the `backend` folder:
+
+```powershell
+.\venv\Scripts\python.exe lane_regions.py
+.\venv\Scripts\python.exe lane_assignment.py
+```
 
 ## Limitations
 
-- Lane polygons are manually configured for the included camera view and need
-  adjustment for a different camera or intersection.
-- A single image cannot measure vehicle speed, waiting time, or traffic flow
+- The default normalized polygons are calibrated to the viewpoint in
+  `backend/test_images/traffic.png` (`1536 x 1024`). Images from cameras with
+  different viewpoints or road angles require re-calibrating
+  `NORMALIZED_LANE_REGIONS` using a sample frame from that camera.
+- Density percentages are based on a fixed prototype capacity of 10 vehicles
+  per approach, not real-world traffic-engineering measurements.
+- A single image cannot measure vehicle speed, queue wait time, or traffic flow
   over time.
-- Vehicles in the central intersection can correctly remain `Unassigned`.
-- The green duration is a prototype recommendation, not a real signal plan.
-- The system has not been evaluated to produce a measured accuracy score.
-- The dashboard is local development software, not production traffic-control
-  software.
-
-## Possible future improvements
-
-- Support video streams and vehicle tracking across frames.
-- Build a calibration screen for drawing lane polygons per camera.
-- Store historical results and add traffic trend charts.
-- Add more test images with documented expected assignments.
-- Evaluate detections against labelled ground-truth images before reporting
-  any accuracy metrics.
-- Integrate with hardware only after separate safety, security, and regulatory
-  work.
+- Vehicles inside the central intersection remain `Unassigned` by design.
+- Green durations and tie-break selections are simulation outputs only and do
+  not control real traffic-signal hardware.

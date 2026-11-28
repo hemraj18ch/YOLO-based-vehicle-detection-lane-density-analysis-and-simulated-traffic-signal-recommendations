@@ -20,3 +20,8 @@ button.is-loading { min-width:155px; }
 .result-summary { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px 14px; }
 .unassigned-count { color:var(--muted); font-size:13px; font-weight:600; }
 .tag { color:#68778b; background:#eef3f8; }
+.capacity-note { margin:6px 0 0; color:var(--muted); font-size:12px; }
+.tied-card { border-color:#f2d18b; background:#fffdf7; }
+.tie-status { margin:8px 0 0; font-size:12px; line-height:1.45; color:var(--muted); }
+.tie-status.is-tie { display:inline-block; padding:6px 10px; border-radius:8px; background:#fff3d9; color:#8a5600; font-weight:600; }
+.tie-status.no-tie { color:#556a82; }

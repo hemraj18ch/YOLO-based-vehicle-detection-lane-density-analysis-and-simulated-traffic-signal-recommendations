@@ -61,25 +61,29 @@
 
     <section aria-labelledby="lanes-title">
       <div class="section-heading compact-heading">
-        <div><p class="eyebrow">INTERSECTION OVERVIEW</p><h2 id="lanes-title">Lane status</h2></div>
+        <div>
+          <p class="eyebrow">INTERSECTION OVERVIEW</p>
+          <h2 id="lanes-title">Four-way approach status</h2>
+          <p class="capacity-note">Simulated density assumes a prototype capacity of 10 vehicles per approach (not a real-world traffic measurement).</p>
+        </div>
         <div class="result-summary">
           <span class="updated-time">Awaiting analysis</span>
           <span id="unassigned-count" class="unassigned-count">Unassigned: —</span>
         </div>
       </div>
       <div class="lane-grid">
-        <article class="lane-card"><div class="lane-card-top"><h3>Lane 1 - Left</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
-        <article class="lane-card"><div class="lane-card-top"><h3>Lane 2 - Bottom Left</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
-        <article class="lane-card"><div class="lane-card-top"><h3>Lane 3 - Bottom Right</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
-        <article class="lane-card"><div class="lane-card-top"><h3>Lane 4 - Right/Top</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Traffic density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card" data-approach="North"><div class="lane-card-top"><h3>North</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Simulated density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card" data-approach="South"><div class="lane-card-top"><h3>South</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Simulated density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card" data-approach="East"><div class="lane-card-top"><h3>East</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Simulated density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
+        <article class="lane-card" data-approach="West"><div class="lane-card-top"><h3>West</h3><span class="tag">Awaiting data</span></div><p class="metric-value">— <span>vehicles</span></p><div class="density-row"><span>Simulated density</span><strong>—</strong></div><div class="progress"><span></span></div><div class="signal-label">Simulation: Awaiting analysis</div></article>
       </div>
     </section>
 
     <section class="lower-grid">
       <article class="priority-panel panel">
-        <p class="eyebrow">SIGNAL RECOMMENDATION</p>
-        <h2>Current Priority Lane</h2>
-        <div class="priority-content"><div class="priority-number">--</div><div><h3>No recommendation available</h3><p>Analyze an image to receive a simulated recommendation.</p><span class="priority-note"></span></div></div>
+        <p class="eyebrow">SIMULATED SIGNAL RECOMMENDATION</p>
+        <h2>Current Priority Approach</h2>
+        <div class="priority-content"><div class="priority-number">--</div><div><h3>No recommendation available</h3><p>Analyze an image to receive a simulated recommendation.</p><span class="priority-note"></span><p id="tie-status" class="tie-status" aria-live="polite"></p></div></div>
       </article>
       <article class="signal-panel panel" aria-label="Traffic signal visualization">
         <div><p class="eyebrow">SIMULATED SIGNAL DISPLAY</p><h2>Traffic signal</h2><p class="muted">Simulation only — not connected to real traffic hardware.</p></div>

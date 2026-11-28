@@ -1,25 +1,28 @@
 from pathlib import Path
 
+import cv2
+
 from lane_assignment import (
-    detect_vehicles,
     assign_lanes,
     count_vehicles_by_lane,
+    detect_vehicles,
 )
 
 
 IMAGE_PATH = Path(__file__).resolve().parent / "test_images" / "traffic.png"
 
-# Prototype capacity for each traffic approach.
-# This is configurable and will be refined later.
+# Configured prototype capacity assumption per approach (in vehicles).
+# Percentages calculated from this constant represent relative capacity
+# utilization for simulation, not real-world measured traffic density.
 LANE_CAPACITY = 10
 
 
 def calculate_density(vehicle_count):
-    """
-    Convert vehicle count into a percentage of the configured
-    lane capacity.
-    """
+    """Convert vehicle count into a percentage of the assumed approach capacity.
 
+    Note: This is a simulated capacity percentage capped at 100%, not a
+    real-world physical traffic-density measurement.
+    """
     density = (vehicle_count / LANE_CAPACITY) * 100
 
     # Prevent density from exceeding 100%
@@ -29,16 +32,12 @@ def calculate_density(vehicle_count):
 
 
 def calculate_lane_densities(lane_counts):
-    """
-    Calculate traffic density for every assigned lane.
-    """
-
+    """Calculate simulated density separately for North, South, East, and West."""
     lane_densities = {}
 
     for lane_name, vehicle_count in lane_counts.items():
-
-        # Vehicles outside our four approach regions
-        # are not included in lane density.
+        # Vehicles outside the four approach regions (e.g. central intersection)
+        # are excluded from approach density calculations.
         if lane_name == "Unassigned":
             continue
 
@@ -51,36 +50,31 @@ def calculate_lane_densities(lane_counts):
 
 
 if __name__ == "__main__":
-
     print("\n===== TRAFFIC DENSITY ANALYSIS =====")
+
+    image = cv2.imread(str(IMAGE_PATH))
+    image_size = (image.shape[1], image.shape[0]) if image is not None else None
 
     # 1. Detect vehicles using YOLO
     vehicles = detect_vehicles(IMAGE_PATH)
-
     print(f"Detected vehicles: {len(vehicles)}")
 
-    # 2. Assign detected vehicles to lane regions
-    assigned_vehicles = assign_lanes(vehicles)
+    # 2. Assign detected vehicles to four-way approach regions
+    assigned_vehicles = assign_lanes(vehicles, image_size=image_size)
 
-    # 3. Count vehicles in every lane
+    # 3. Count vehicles in every approach
     lane_counts = count_vehicles_by_lane(assigned_vehicles)
 
-    # 4. Calculate traffic density
+    # 4. Calculate simulated traffic density per approach
     lane_densities = calculate_lane_densities(lane_counts)
 
-    print("\n===== LANE DENSITIES =====")
-
+    print("\n===== APPROACH DENSITIES (ASSUMED CAPACITY = 10 VEHICLES) =====")
     for lane_name, data in lane_densities.items():
-
         print(
             f"{lane_name}: "
             f"{data['vehicles']} vehicles | "
-            f"Density: {data['density']}%"
+            f"Simulated Density: {data['density']}%"
         )
 
     print("\n===== UNASSIGNED VEHICLES =====")
-
-    print(
-        f"Unassigned: "
-        f"{lane_counts.get('Unassigned', 0)}"
-    )
+    print(f"Unassigned: {lane_counts.get('Unassigned', 0)}")
